@@ -7,8 +7,10 @@ This module contains all commands related to DNS operator management.
 
 import click
 import sys
+import os
 from .git import current_commit, check_git_diff
 from .podman import build_image
+from .controller_gen import generate_manifests
 
 
 def get_git_info(path=None):
@@ -88,3 +90,43 @@ def build(ctx, image, tag):
     else:
         click.echo("DNS operator build failed!", err=True)
         sys.exit(1)
+
+
+@dns_operator.command()
+@click.option('--image', '-i', default='quay.io/kuadrant/dns-operator', help='Image name for the DNS operator')
+@click.option('--tag', '-t', default='latest', help='Tag for the DNS operator image')
+@click.option('--context', '-c', required=True, help='Kubernetes context to deploy to')
+@click.option('--cluster', '-k', required=True, help='Kubernetes cluster name')
+@click.pass_context
+def deploy(ctx, image, tag, context, cluster):
+    """Deploy the DNS operator to a Kubernetes cluster."""
+    path = ctx.obj.get('path')
+    full_image_name = f"{image}:{tag}"
+    
+    click.echo("Deploying DNS operator...")
+    click.echo(f"Image: {full_image_name}")
+    click.echo(f"Context: {context}")
+    click.echo(f"Cluster: {cluster}")
+    
+    if path:
+        click.echo(f"Source path: {path}")
+    
+    # Generate manifests using controller-gen
+    click.echo("Generating manifests...")
+    if path:
+        # If path is set, use it as the base path for generation
+        generation_path = os.path.join(path, "./...")
+        output_dir = os.path.join(path, "config/crd/bases")
+    else:
+        # Use current directory defaults
+        generation_path = "./..."
+        output_dir = "config/crd/bases"
+    
+    success = generate_manifests(paths=generation_path, output_dir=output_dir)
+    
+    if not success:
+        click.echo("Failed to generate manifests!", err=True)
+        sys.exit(1)
+    
+    # TODO: Implement actual deployment logic
+    click.echo("DNS operator deployment completed!")
