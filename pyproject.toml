@@ -11,6 +11,9 @@ dependencies = [
     "click (>=8.2.1,<9.0.0)"
 ]
 
+[project.scripts]
+kuadrant-deployer = "kuadrant_deployer.cli:cli"
+
 [tool.poetry]
 packages = [{include = "kuadrant_deployer", from = "src"}]
 
