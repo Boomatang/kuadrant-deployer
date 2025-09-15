@@ -6,7 +6,9 @@ This module contains all commands related to DNS operator management.
 """
 
 import click
+import sys
 from .git import current_commit, check_git_diff
+from .podman import build_image
 
 
 def get_git_info(path=None):
@@ -38,9 +40,10 @@ def dns_operator(ctx, path):
 
 
 @dns_operator.command()
-@click.option('--tag', '-t', help='Tag for the built image')
+@click.option('--image', '-i', default='quay.io/kuadrant/dns-operator', help='Image name for the built image')
+@click.option('--tag', '-t', default='latest', help='Tag for the built image')
 @click.pass_context
-def build(ctx, tag=None):
+def build(ctx, image, tag):
     """Build the DNS operator."""
     path = ctx.obj.get('path')
     
@@ -49,8 +52,8 @@ def build(ctx, tag=None):
     if path:
         click.echo(f"Source path: {path}")
     
-    if tag:
-        click.echo(f"Image tag: {tag}")
+    click.echo(f"Image: {image}")
+    click.echo(f"Tag: {tag}")
     
     # Get git information
     git_sha, is_dirty = get_git_info(path)
@@ -60,5 +63,28 @@ def build(ctx, tag=None):
     else:
         click.echo("Git information not available")
     
-    # TODO: Implement actual build logic
-    click.echo("DNS operator build completed!")
+    # Build the container image using podman
+    full_image_name = f"{image}:{tag}"
+    click.echo(f"Building DNS operator image: {full_image_name}")
+    build_context = path if path else "."
+    
+    # Get git information for build args
+    build_git_sha = "Unknown"
+    build_dirty = "Unknown"
+    if git_sha and is_dirty is not None:
+        build_git_sha = git_sha
+        build_dirty = str(is_dirty).lower()
+    
+    success = build_image(
+        image_name=full_image_name,
+        build_context=build_context,
+        version=tag,  # Use tag as version
+        git_sha=build_git_sha,
+        dirty=build_dirty
+    )
+    
+    if success:
+        click.echo("DNS operator build completed successfully!")
+    else:
+        click.echo("DNS operator build failed!", err=True)
+        sys.exit(1)
