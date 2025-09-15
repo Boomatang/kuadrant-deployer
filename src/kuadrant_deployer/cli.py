@@ -16,16 +16,25 @@ def cli():
 
 
 @cli.group()
-def dns_operator():
+@click.option('--path', '-p', help='Path to the DNS operator source directory')
+@click.pass_context
+def dns_operator(ctx, path):
     """DNS Operator management commands."""
-    pass
+    ctx.ensure_object(dict)
+    ctx.obj['path'] = path
 
 
 @dns_operator.command()
 @click.option('--tag', '-t', help='Tag for the built image')
-def build(tag=None):
+@click.pass_context
+def build(ctx, tag=None):
     """Build the DNS operator."""
+    path = ctx.obj.get('path')
+    
     click.echo("Building DNS operator...")
+    
+    if path:
+        click.echo(f"Source path: {path}")
     
     if tag:
         click.echo(f"Image tag: {tag}")
