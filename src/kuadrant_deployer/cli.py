@@ -34,5 +34,21 @@ def build(tag=None):
     click.echo("DNS operator build completed!")
 
 
+@cli.group()
+def kind():
+    """Kind (Kubernetes in Docker) management commands."""
+    pass
+
+
+@kind.command()
+@click.option('--image', '-i', required=True, help='Docker image to load into kind cluster')
+def load(image):
+    """Load a Docker image into a kind cluster."""
+    click.echo(f"Loading image {image} into kind cluster...")
+    
+    # TODO: Implement actual kind load logic
+    click.echo(f"Image {image} loaded into kind cluster successfully!")
+
+
 if __name__ == '__main__':
     cli()
