@@ -11,6 +11,8 @@ import os
 from .git import current_commit, check_git_diff
 from .podman import build_image
 from .controller_gen import generate_manifests
+from .kustomize import edit_set_image, build_kustomization
+from .kubectl import apply_manifests_from_stdin
 
 
 def get_git_info(path=None):
@@ -130,5 +132,41 @@ def deploy(ctx, image, tag, context, cluster, cluster_type):
         click.echo("Failed to generate manifests!", err=True)
         sys.exit(1)
     
-    # TODO: Implement actual deployment logic
+    # Determine kustomization path based on cluster type
+    if cluster_type.lower() == 'secondary':
+        deploy_kustomization = "config/local-setup/dns-operator/secondary"
+    else:
+        deploy_kustomization = "config/deploy/local"
+    
+    # Adjust paths if source path is provided
+    if path:
+        deploy_kustomization = os.path.join(path, deploy_kustomization)
+    
+    click.echo(f"Using kustomization: {deploy_kustomization}")
+    
+    # Update controller image in kustomization
+    click.echo("Updating controller image in kustomization...")
+    manager_path = os.path.join(deploy_kustomization, "..", "manager")
+    if path:
+        manager_path = os.path.join(path, "config", "manager")
+    
+    success = edit_set_image(manager_path, "controller", full_image_name)
+    if not success:
+        click.echo("Failed to update controller image!", err=True)
+        sys.exit(1)
+    
+    # Build kustomization
+    click.echo("Building kustomization...")
+    manifests = build_kustomization(deploy_kustomization)
+    if not manifests:
+        click.echo("Failed to build kustomization!", err=True)
+        sys.exit(1)
+    
+    # Apply manifests to cluster
+    click.echo("Applying manifests to cluster...")
+    success = apply_manifests_from_stdin(manifests, context=context)
+    if not success:
+        click.echo("Failed to apply manifests!", err=True)
+        sys.exit(1)
+    
     click.echo("DNS operator deployment completed!")
