@@ -119,14 +119,16 @@ def deploy(ctx, image, tag, context, cluster, cluster_type):
     click.echo("Generating manifests...")
     if path:
         # If path is set, use it as the base path for generation
-        generation_path = os.path.join(path, "./...")
-        output_dir = os.path.join(path, "config/crd/bases")
+        generation_path = "./..."
+        output_dir = "config/crd/bases"
+        working_dir = path
     else:
         # Use current directory defaults
         generation_path = "./..."
         output_dir = "config/crd/bases"
+        working_dir = None
     
-    success = generate_manifests(paths=generation_path, output_dir=output_dir)
+    success = generate_manifests(paths=generation_path, output_dir=output_dir, working_dir=working_dir)
     
     if not success:
         click.echo("Failed to generate manifests!", err=True)
@@ -146,9 +148,10 @@ def deploy(ctx, image, tag, context, cluster, cluster_type):
     
     # Update controller image in kustomization
     click.echo("Updating controller image in kustomization...")
-    manager_path = os.path.join(deploy_kustomization, "..", "manager")
     if path:
         manager_path = os.path.join(path, "config", "manager")
+    else:
+        manager_path = "config/manager"
     
     success = edit_set_image(manager_path, "controller", full_image_name)
     if not success:

@@ -20,7 +20,7 @@ def in_path():
     return shutil.which('controller-gen') is not None
 
 
-def generate_manifests(paths="./...", output_dir="config/crd/bases"):
+def generate_manifests(paths="./...", output_dir="config/crd/bases", working_dir=None):
     """
     Generate RBAC, CRD, and webhook manifests using controller-gen.
     
@@ -30,6 +30,7 @@ def generate_manifests(paths="./...", output_dir="config/crd/bases"):
     Args:
         paths: Paths to scan for generation (default: "./...")
         output_dir: Output directory for CRD artifacts (default: "config/crd/bases")
+        working_dir: Working directory to run the command from (default: None, uses current directory)
         
     Returns:
         bool: True if successful, False otherwise
@@ -58,7 +59,8 @@ def generate_manifests(paths="./...", output_dir="config/crd/bases"):
             cmd,
             capture_output=True,
             text=True,
-            check=True
+            check=True,
+            cwd=working_dir
         )
         
         print(f"Successfully generated manifests in {output_dir}")
