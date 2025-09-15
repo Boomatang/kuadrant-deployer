@@ -97,8 +97,9 @@ def build(ctx, image, tag):
 @click.option('--tag', '-t', default='latest', help='Tag for the DNS operator image')
 @click.option('--context', '-c', required=True, help='Kubernetes context to deploy to')
 @click.option('--cluster', '-k', required=True, help='Kubernetes cluster name')
+@click.option('--cluster-type', type=click.Choice(['primary', 'secondary'], case_sensitive=False), default='primary', help='Type of cluster (primary or secondary)')
 @click.pass_context
-def deploy(ctx, image, tag, context, cluster):
+def deploy(ctx, image, tag, context, cluster, cluster_type):
     """Deploy the DNS operator to a Kubernetes cluster."""
     path = ctx.obj.get('path')
     full_image_name = f"{image}:{tag}"
@@ -107,6 +108,7 @@ def deploy(ctx, image, tag, context, cluster):
     click.echo(f"Image: {full_image_name}")
     click.echo(f"Context: {context}")
     click.echo(f"Cluster: {cluster}")
+    click.echo(f"Cluster Type: {cluster_type}")
     
     if path:
         click.echo(f"Source path: {path}")
