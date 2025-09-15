@@ -68,3 +68,44 @@ def check_git_diff(path: str = None):
     except subprocess.CalledProcessError:
         # Not a git repository or git command failed
         sys.exit(1)
+
+
+def get_current_commit(path: str = None):
+    """
+    Get the current commit hash using git rev-parse HEAD.
+    
+    Args:
+        path: Path to the git repository (optional)
+        
+    Returns:
+        str: The current commit hash
+        
+    Raises:
+        SystemExit: If git is not found or not in a git repository
+    """
+    # Check if git is available
+    if not in_path():
+        print("git not found...", file=sys.stderr)
+        sys.exit(1)
+    
+    try:
+        # Build command with optional path
+        cmd = ['git']
+        if path:
+            cmd.extend(["-C", path])
+        cmd.extend(['rev-parse', 'HEAD'])
+        
+        # Run git rev-parse HEAD and capture output
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        
+        # Return the commit hash (strip whitespace)
+        return result.stdout.strip()
+        
+    except subprocess.CalledProcessError:
+        # Not a git repository or git command failed
+        sys.exit(1)
