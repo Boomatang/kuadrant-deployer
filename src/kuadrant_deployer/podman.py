@@ -57,6 +57,45 @@ def build_image(image_name, build_context=".", version="latest", git_sha="Unknow
         return False
 
 
+def save_image(image_name, output_path):
+    """
+    Save a container image to a tar file using podman.
+    
+    Args:
+        image_name: Name of the image to save
+        output_path: Path where to save the tar file
+        
+    Returns:
+        bool: True if successful, False otherwise
+    """
+    # Check if podman is available
+    if not _is_podman_available():
+        print("podman not found...", file=sys.stderr)
+        return False
+    
+    try:
+        print(f"Saving image {image_name} to {output_path}...")
+        result = subprocess.run(
+            ["podman", "save", "-o", output_path, image_name],
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        print(f"Successfully saved image {image_name} to {output_path}")
+        return True
+        
+    except subprocess.CalledProcessError as e:
+        print(f"Failed to save image: {e}", file=sys.stderr)
+        if e.stdout:
+            print(f"stdout: {e.stdout}", file=sys.stderr)
+        if e.stderr:
+            print(f"stderr: {e.stderr}", file=sys.stderr)
+        return False
+    except Exception as e:
+        print(f"Unexpected error: {e}", file=sys.stderr)
+        return False
+
+
 def _is_podman_available():
     """
     Check if podman is available in the system PATH.

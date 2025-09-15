@@ -1,6 +1,6 @@
 # Kuadrant Deployer
 
-A command-line interface for building DNS operator container images.
+A command-line interface for building DNS operator container images and loading them into Kind clusters.
 
 ## Installation
 
@@ -71,8 +71,59 @@ Successfully built image: quay.io/kuadrant/dns-operator:v1.0.0
 DNS operator build completed successfully!
 ```
 
+### Kind Load Command
+
+Load a container image into a Kind cluster:
+
+```bash
+kuadrant-deployer kind load --image IMAGE_NAME [OPTIONS]
+```
+
+**Options:**
+
+- `--image`, `-i`: Image name to load into kind cluster (required)
+- `--tag`, `-t`: Tag for the image (default: `latest`)
+- `--cluster`, `-c`: Name of the kind cluster (default: `kuadrant-dns-local`)
+
+**Examples:**
+
+```bash
+# Load with default tag and cluster
+kuadrant-deployer kind load --image quay.io/kuadrant/dns-operator
+
+# Load with specific tag and cluster
+kuadrant-deployer kind load --image quay.io/kuadrant/dns-operator --tag v1.0.0 --cluster demo
+
+# Load with custom image, default tag
+kuadrant-deployer kind load --image my-registry/my-dns-operator --cluster my-cluster
+
+# Load with short flags
+kuadrant-deployer kind load -i quay.io/kuadrant/dns-operator -t v1.0.0 -c demo
+```
+
+**Load Process:**
+
+The load command will:
+
+1. Check if Podman and Kind are available in your PATH
+2. Save the image to a temporary tar file using `podman save`
+3. Load the image into the Kind cluster using `kind load image-archive`
+4. Clean up the temporary tar file
+
+**Output:**
+
+```
+Loading image quay.io/kuadrant/dns-operator:latest into kind cluster 'demo'...
+Saving image quay.io/kuadrant/dns-operator:latest to /tmp/tmpXXXXXX/image.tar...
+Successfully saved image quay.io/kuadrant/dns-operator:latest to /tmp/tmpXXXXXX/image.tar
+Loading image into kind cluster...
+Successfully loaded image quay.io/kuadrant/dns-operator:latest into kind cluster 'demo'
+Image quay.io/kuadrant/dns-operator:latest loaded into kind cluster 'demo' successfully!
+```
+
 ## Requirements
 
 - Python 3.13+
 - Podman
 - Git
+- Kind
