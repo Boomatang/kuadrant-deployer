@@ -5,7 +5,7 @@ Git operations module.
 This module contains commands for Git operations.
 """
 
-import subprocess
+import shutil
 import click
 
 
@@ -14,23 +14,28 @@ def hello_world():
     return "Hello, World!"
 
 
-@click.group()
-def git():
-    """Git operations commands."""
-    pass
+def check_git_in_path():
+    """
+    Check if git is available in the user's PATH.
+    
+    Returns:
+        bool: True if git is found, False otherwise
+    """
+    return shutil.which('git') is not None
 
 
-@git.command()
-@click.option('--path', '-p', help='Path to the git repository')
-def status(path=None):
-    """Show git status for the repository."""
-    click.echo(hello_world())
-    click.echo("Git status command - TODO: implement actual git status logic")
+def ensure_git_available():
+    """
+    Ensure git is available in the user's PATH.
+    
+    Raises:
+        click.ClickException: If git is not found in PATH
+    """
+    if not check_git_in_path():
+        raise click.ClickException(
+            "Git is not found in your PATH. Please install git and ensure it's available in your PATH."
+        )
 
 
-@git.command()
-@click.option('--path', '-p', help='Path to the git repository')
-def branch(path=None):
-    """Show current git branch."""
-    click.echo(hello_world())
-    click.echo("Git branch command - TODO: implement actual git branch logic")
+
+

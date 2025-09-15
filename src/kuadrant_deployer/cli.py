@@ -6,7 +6,7 @@ A command-line interface for managing Kuadrant deployments.
 """
 
 import click
-from . import dns_operator, kind, git
+from . import dns_operator, kind
 
 
 @click.group()
@@ -19,7 +19,6 @@ def cli():
 # Add command groups
 cli.add_command(dns_operator.dns_operator)
 cli.add_command(kind.kind)
-cli.add_command(git.git)
 
 
 if __name__ == '__main__':
