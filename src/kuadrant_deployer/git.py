@@ -50,12 +50,12 @@ def check_git_diff(path: str = None):
     try:
         cmd = ['git']
         if path:
-            cmd.append(["-C", path])
+            cmd.extend(["-C", path])
         cmd.extend(['diff', '--stat'])
     
         # Run git diff --stat and capture output
         result = subprocess.run(
-            ['git', 'diff', '--stat'],
+            cmd,
             capture_output=True,
             text=True,
             check=True
@@ -70,7 +70,7 @@ def check_git_diff(path: str = None):
         sys.exit(1)
 
 
-def get_current_commit(path: str = None):
+def current_commit(path: str = None):
     """
     Get the current commit hash using git rev-parse HEAD.
     
